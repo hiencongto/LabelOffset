@@ -1,12 +1,12 @@
 {
-  "mes_dir": "D:\\HMT_AB_YN",
+  "mes_dir": "",
   "master_dir": "Master",
   "temp_dir": "Temp",
   "log_file": "logs/offset_history.log",
   "state_file": "offsets.json",
   "auto_backup_from_mes": true,
-  "update_exe_path": "\\\\10.21.10.68\\it\\LabelOffsetTool\\LabelOffsetTool.exe",
-  "update_version_path": "\\\\10.21.10.68\\it\\LabelOffsetTool\\version.json",
+  "update_exe_path": "\\\\\\\\10.21.10.68\\\\it\\\\LabelOffsetTool\\\\LabelOffsetTool.exe",
+  "update_version_path": "\\\\\\\\10.21.10.68\\\\it\\\\LabelOffsetTool\\\\version.json",
   "bartender_progids": [
     "Bartender.application.7",
     "BarTender.Application",
@@ -23,10 +23,10 @@
   "printer_name": "",
   "db": {
     "enabled": true,
-    "server": "10.20.10.10",
-    "database": "YN_Airbag",
-    "username": "sa",
-    "password": "www.111.com",
+    "server": "",
+    "database": "",
+    "username": "",
+    "password": "",
     "timeout_sec": 3,
     "machine_ip": ""
   },

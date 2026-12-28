@@ -59,10 +59,10 @@ DEFAULT_CONFIG = {
     "printer_name": "",
     "db": {
         "enabled": True,
-        "server": "10.20.10.10",
-        "database": "YN_Airbag",
-        "username": "sa",
-        "password": "www.111.com",
+        "server": "",
+        "database": "",
+        "username": "",
+        "password": "",
         "timeout_sec": 3,
         "machine_ip": "",
     },
@@ -95,6 +95,47 @@ def load_config() -> dict:
 def save_config(cfg: dict) -> None:
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
+
+
+def _env_bool(value, default=True):
+    if value is None:
+        return default
+    return str(value).strip().lower() not in ("0", "false", "no", "off", "")
+
+
+def load_db_config() -> dict:
+    """
+    Lấy cấu hình DB với ưu tiên: biến môi trường > config.json > DEFAULT_CONFIG.
+    Thông tin nhạy cảm (mật khẩu, user, server...) không được hardcode và không đẩy lên git.
+    Các biến môi trường hỗ trợ: DB_SERVER, DB_DATABASE, DB_USERNAME, DB_PASSWORD,
+    DB_TIMEOUT_SEC, DB_MACHINE_IP, DB_ENABLED.
+    """
+    db_cfg = dict(DEFAULT_CONFIG.get("db", {}))
+    cfg = load_config()
+    if isinstance(cfg.get("db"), dict):
+        db_cfg.update(cfg.get("db", {}))
+    env_map = {
+        "DB_SERVER": "server",
+        "DB_DATABASE": "database",
+        "DB_USERNAME": "username",
+        "DB_PASSWORD": "password",
+        "DB_TIMEOUT_SEC": "timeout_sec",
+        "DB_MACHINE_IP": "machine_ip",
+        "DB_ENABLED": "enabled",
+    }
+    for env_var, key in env_map.items():
+        val = os.environ.get(env_var)
+        if val is not None and val != "":
+            if key == "enabled":
+                db_cfg[key] = _env_bool(val, db_cfg.get(key, True))
+            elif key == "timeout_sec":
+                try:
+                    db_cfg[key] = int(val)
+                except ValueError:
+                    pass
+            else:
+                db_cfg[key] = val
+    return db_cfg
 
 
 def load_offsets(state_path: str) -> dict:
@@ -698,6 +739,8 @@ class LabelOffsetApp(tk.Tk):
         self.resizable(False, False)
 
         self.cfg = load_config()
+        # Cấu hình DB ưu tiên từ biến môi trường, không lưu thông tin nhạy cảm vào git
+        self.cfg["db"] = load_db_config()
         self.mes_dir = resolve_path(self.cfg.get("mes_dir", ""))
         self.master_dir = resolve_path(self.cfg.get("master_dir", "Master"))
         self.temp_dir = resolve_path(self.cfg.get("temp_dir", "Temp"))
