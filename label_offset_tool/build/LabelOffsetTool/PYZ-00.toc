@@ -1,4 +1,4 @@
-('D:\\Code_space\\MES\\hmt_yn_ab\\tools\\label_offset_tool\\build\\LabelOffsetTool\\PYZ-00.pyz',
+('D:\\Code_space\\Side-project\\LabelOffset\\label_offset_tool\\build\\LabelOffsetTool\\PYZ-00.pyz',
  [('PIL', 'C:\\Python314\\Lib\\site-packages\\PIL\\__init__.py', 'PYMODULE'),
   ('PIL.AvifImagePlugin',
    'C:\\Python314\\Lib\\site-packages\\PIL\\AvifImagePlugin.py',
