@@ -1,0 +1,153 @@
+============================================================
+   HƯỚNG DẪN SỬ DỤNG CÔNG CỤ CĂN CHỈNH LỆCH TEM (CHUYỀN SX)
+============================================================
+
+Công cụ: LabelOffsetTool (app.py / LabelOffsetTool.exe)
+Áp dụng cho: Hệ thống MES + BarTender + Máy in Citizen CL-E730
+
+
+------------------------------------------------------------
+PHẦN 1: HƯỚNG DẪN CHO CÔNG NHÂN (CHUYỀN SẢN XUẤT)
+------------------------------------------------------------
+
+Bước 1: Mở phần mềm LabelOffsetTool.exe.
+
+Bước 2: Chọn phôi tem cần chỉnh ở mục "1. Chọn phôi tem".
+        (Nếu vừa có tem mới, bấm nút "Tải lại" để cập nhật danh sách.)
+        Có thể bấm nút [Tải ảnh xem trước] ở khung bên phải để xem hình
+        ảnh thật của tem; đường nét đứt đỏ là mép con tem giấy.
+
+Bước 3: Chọn bước nhảy (mức độ dịch mỗi lần bấm):
+        - 0.1 mm : chỉnh rất nhỏ (xấp xỉ 1 điểm in trên máy Citizen CL-E730)
+        - 0.5 mm : chỉnh trung bình
+        - 1.0 mm : chỉnh lớn
+
+Bước 4: Bấm 4 nút mũi tên để dịch chuyển TOÀN BỘ con tem:
+        - [LÊN]   : kéo cả con tem lên trên (Y âm)
+        - [XUỐNG] : kéo cả con tem xuống dưới (Y dương)
+        - [TRÁI]  : kéo cả con tem sang trái (X âm)
+        - [PHẢI]  : kéo cả con tem sang phải (X dương)
+        - [VỀ GỐC (0, 0)] : đưa độ lệch về vị trí ban đầu.
+
+        Lưu ý: Chỉ cho phép chỉnh trong giới hạn an toàn (mặc định ±5.0 mm).
+        Phần mềm KHÔNG cho phép sửa font, cỡ chữ, mã vạch hay độ đậm nhạt.
+
+Bước 5: Bấm nút [IN THỬ TEM MẪU].
+        Cầm tem in thử kiểm tra vị trí. Nếu chưa đúng thì quay lại Bước 4.
+
+Bước 6: Khi tem đã đúng vị trí, bấm nút [LƯU ÁP DỤNG] -> chọn [Yes].
+        Đợi thông báo "Thành công". Sau đó in bình thường trên MES.
+
+
+------------------------------------------------------------
+PHẦN 2: HƯỚNG DẪN CHO BỘ PHẬN IT
+------------------------------------------------------------
+
+1. Cài đặt lần đầu trên máy chuyền (cách dùng file .exe - khuyên dùng)
+   - Copy file LabelOffsetTool.exe vào 1 thư mục riêng bất kỳ trên máy
+     chuyền (ví dụ: D:\LabelOffsetTool\). Có thể copy kèm config.json;
+     nếu chưa có, app sẽ tự tạo config.json mặc định khi mở lần đầu.
+   - Mở LabelOffsetTool.exe lần đầu: app sẽ TỰ ĐỘNG DÒ TÌM thư mục MES
+     theo 3 lớp (thư mục hiện tại -> tiến trình MES đang chạy -> quét nhanh
+     ổ D:/E:/C:/F: tìm thư mục chứa *.btw) và tự lưu vào config.json.
+   - Nếu muốn quét lại hoặc chỉ định tay: dùng nút [Tự tìm] hoặc [Chọn...].
+   - Phần mềm tự quét toàn bộ file *.btw trong thư mục MES.
+
+2. Chạy trực tiếp từ mã nguồn Python (để test / sửa code)
+   - Cài Python 3.x trên Windows (khuyên dùng Python 3.11 hoặc 3.12).
+   - Mở PowerShell / CMD tại thư mục tool:
+       cd d:\Code_space\MES\hmt_yn_ab\tools\label_offset_tool
+       pip install -r requirements.txt
+       python app.py
+   - Lưu ý: requirements.txt gồm pywin32 (gọi BarTender COM) và pillow
+     (co giãn ảnh xem trước mịn hơn; nếu không cài pillow app vẫn chạy).
+
+3. Đóng gói / Rebuild thành 1 file .exe độc lập (chạy trên máy IT)
+   - Cài PyInstaller (chỉ cần chạy 1 lần):
+       pip install pyinstaller
+   - Mỗi khi sửa code app.py và muốn build lại file .exe:
+       cd d:\Code_space\MES\hmt_yn_ab\tools\label_offset_tool
+       pip install -r requirements.txt
+       pyinstaller --onefile --windowed --name LabelOffsetTool app.py
+   - File kết quả nằm tại:
+       dist\LabelOffsetTool.exe
+   - Đóng bản cũ (nếu đang mở) trước khi chạy lại lệnh build, rồi copy
+     dist\LabelOffsetTool.exe sang thư mục triển khai trên máy chuyền.
+
+4. Cơ chế bảo vệ phôi tem gốc (Phương án A)
+   - Lần đầu công nhân chỉnh 1 phôi tem, app sẽ TỰ SAO LƯU bản gốc vào:
+       Master\<ten_phoi>.btw
+   - Mỗi lần bấm [In thử] hoặc [Lưu áp dụng], app LUÔN đọc từ bản gốc
+     trong Master\, cộng tổng độ lệch (X, Y), rồi ghi file .btw đã dịch
+     ra thư mục MES. Không bao giờ cộng dồn gây trôi sai số.
+   - Khuyến nghị IT khóa quyền xóa/sửa trực tiếp thư mục Master\ đối với
+     tài khoản công nhân nếu cần kiểm soát chặt chẽ.
+
+5. Khi IT cập nhật thiết kế tem mới cho chuyền
+   - Chép file .btw mới vào thư mục MES.
+   - Xóa file cũ tương ứng trong thư mục Master\ (hoặc chép file mới đè
+     vào Master\).
+   - Nếu muốn giữ nguyên độ lệch cơ khí của máy: mở app và bấm [Lưu áp dụng].
+   - Nếu muốn đưa về 0: bấm [Về gốc (0, 0)] -> [Lưu áp dụng].
+
+6. Cấu hình file config.json
+   - "mes_dir"              : để trống "" app sẽ tự động tìm thư mục MES
+                              (hoặc điền cứng đường dẫn nếu muốn cố định).
+   - "master_dir"           : thư mục lưu phôi gốc (mặc định "Master").
+   - "max_offset_mm"        : giới hạn lệch tối đa (mặc định 5.0 mm).
+   - "step_options_mm"      : các bước nhảy hiển thị [0.1, 0.5, 1.0].
+   - "default_step_mm"      : bước nhảy mặc định khi mở app (0.5).
+   - "bt_units_mm"          : mã đơn vị mm trong BarTender COM (mặc định 3).
+   - "printer_name"         : tên máy in Windows để in thử (để trống sẽ dùng
+                              máy in mặc định lưu sẵn trong file .btw).
+   - "auto_backup_from_mes" : true = tự sao lưu bản gốc lần đầu từ MES.
+   - "sample_values"        : dữ liệu mẫu dùng cho nút [In thử tem mẫu].
+
+7. Lưu ý cho máy in Citizen CL-E730
+   - Độ phân giải 300 dpi (1 dot ≈ 0.085 mm).
+   - Bước nhảy 0.1 mm tương đương khoảng 1 dot in, rất phù hợp để tinh chỉnh.
+   - Lần triển khai đầu tiên trên chuyền, nên in thử 1 phôi mẫu và dùng thước
+     đo lại để xác nhận hướng X/Y và đơn vị mm khớp thực tế với BarTender 7.
+
+8. File log và trạng thái
+   - offsets.json            : lưu giá trị X/Y hiện tại của từng phôi tem.
+   - logs\offset_history.log : lịch sử chỉnh sửa (thời gian, tài khoản Windows,
+                               tên phôi, giá trị cũ -> giá trị mới).
+
+9. Tự động cập nhật qua mạng nội bộ (\\10.21.10.68\it\LabelOffsetTool\)
+   - Cấu hình mặc định trong config.json:
+       "update_exe_path"     : "\\\\10.21.10.68\\it\\LabelOffsetTool\\LabelOffsetTool.exe"
+       "update_version_path" : "\\\\10.21.10.68\\it\\LabelOffsetTool\\version.json"
+   - Quy trình mỗi khi IT ra bản mới:
+       1) Tăng số APP_VERSION trong app.py (ví dụ: "1.0.0" -> "1.0.1").
+       2) Rebuild lại dist\LabelOffsetTool.exe bằng PyInstaller.
+       3) Chép dist\LabelOffsetTool.exe và version.json (sửa "version"
+          thành "1.0.1") lên \\10.21.10.68\it\LabelOffsetTool\.
+   - Máy chuyền khi mở LabelOffsetTool.exe sẽ tự kiểm tra version.json,
+     nếu thấy bản mới sẽ hỏi xác nhận -> tự tải về, thay file cũ và tự mở lại.
+   - Mọi cấu hình/độ lệch riêng của từng máy (config.json, offsets.json,
+     Master\, logs\) đều được giữ nguyên. Nếu server share tạm mất mạng,
+     app vẫn mở bình thường không bị lỗi.
+
+
+------------------------------------------------------------
+PHẦN 3: XỬ LÝ SỰ CỐ THƯỜNG GẶP
+------------------------------------------------------------
+
+1. Báo lỗi "Không thể khởi tạo BarTender COM":
+   - Kiểm tra máy trạm đã cài BarTender (7.x / 10.x) và kích hoạt bản quyền.
+   - Đóng các tiến trình BarTend.exe bị treo trong Task Manager rồi thử lại.
+
+2. Báo lỗi "Chưa có file .btw":
+   - Bấm [Chọn...] và trỏ đúng vào thư mục chứa file .btw của MES.
+
+3. Báo lỗi "Chưa cài thư viện pywin32" (khi chạy file app.py):
+   - Chạy lệnh: pip install -r requirements.txt
+
+4. In thử không ra đúng máy Citizen CL-E730:
+   - Mở Devices and Printers trong Windows, copy đúng tên máy in Citizen
+     CL-E730 và dán vào trường "printer_name" trong config.json.
+
+5. Tem bị lệch ngược hướng hoặc sai tỷ lệ:
+   - Kiểm tra giá trị "bt_units_mm" trong config.json và test trên 1 phôi
+     mẫu với phiên bản BarTender thực tế đang cài trên máy chuyền.
