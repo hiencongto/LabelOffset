@@ -1,0 +1,33 @@
+import json
+import os
+from datetime import datetime
+import getpass
+
+
+def load_offsets(state_path: str) -> dict:
+    if not os.path.exists(state_path):
+        return {}
+    try:
+        with open(state_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_offsets(state_path: str, data: dict) -> None:
+    os.makedirs(os.path.dirname(state_path), exist_ok=True)
+    with open(state_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def write_log(log_path: str, filename: str, old_xy: tuple, new_xy: tuple, action: str) -> None:
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    user = getpass.getuser()
+    line = (
+        f"{ts} | {action} | user={user} | file={filename} | "
+        f"old=({old_xy[0]:+.2f}, {old_xy[1]:+.2f}) mm -> "
+        f"new=({new_xy[0]:+.2f}, {new_xy[1]:+.2f}) mm\n"
+    )
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(line)
