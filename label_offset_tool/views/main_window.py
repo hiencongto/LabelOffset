@@ -162,11 +162,21 @@ class LabelOffsetApp(tk.Tk):
         )
         self.preview_canvas.pack(fill="both", expand=True)
 
+        # --- Footer (dưới cùng) ---
+        ttk.Label(
+            self,
+            text="© 2026 · Phát triển bởi Bộ phận IT",
+            relief="sunken",
+            anchor="center",
+            font=("Segoe UI", 8),
+        ).pack(side="bottom", fill="x")
+
         # --- Status bar ---
         self.lbl_status = ttk.Label(self, text="Sẵn sàng.", relief="sunken", anchor="w")
         self.lbl_status.pack(side="bottom", fill="x")
- 
+
         self.after(150, self._draw_placeholder)
+
 
     def _ask_employee_id(self) -> str:
         dlg = tk.Toplevel(self)
