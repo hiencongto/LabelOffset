@@ -7,7 +7,7 @@ try:
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 BASE_DIR = os.path.dirname(os.path.abspath(sys.argv[0]))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 
@@ -29,6 +29,9 @@ DEFAULT_CONFIG = {
     "max_offset_mm": 5.0,
     "step_options_mm": [0.1, 0.5, 1.0],
     "default_step_mm": 0.5,
+    "max_darkness": 20,
+    "default_darkness": 10,
+    "darkness_devmode_offset": None,
     "printer_name": "",
     "db": {
         "enabled": True,
