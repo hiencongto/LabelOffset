@@ -39,7 +39,11 @@ from views.components.preview_canvas import PreviewCanvas
 class LabelOffsetApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(f"Căn chỉnh lệch tem - Chuyền sản xuất (v{APP_VERSION})")
+        self.employee_id = self._ask_employee_id()
+        if not self.employee_id:
+            self.destroy()
+            return
+        self.title(f"Căn chỉnh lệch tem - Chuyền sản xuất (v{APP_VERSION}) - NV: {self.employee_id}")
         self.geometry("900x565")
         self.resizable(False, False)
 
@@ -163,6 +167,37 @@ class LabelOffsetApp(tk.Tk):
         self.lbl_status.pack(side="bottom", fill="x")
  
         self.after(150, self._draw_placeholder)
+
+    def _ask_employee_id(self) -> str:
+        dlg = tk.Toplevel(self)
+        dlg.title("Đăng nhập")
+        dlg.geometry("340x150")
+        dlg.resizable(False, False)
+        dlg.transient(self)
+        dlg.grab_set()
+
+        ttk.Label(dlg, text="Vui lòng nhập mã nhân viên:").pack(pady=(20, 6))
+        var = tk.StringVar()
+        entry = ttk.Entry(dlg, textvariable=var, width=30)
+        entry.pack()
+        entry.focus_set()
+
+        result = {"id": ""}
+
+        def ok():
+            val = var.get().strip()
+            if not val:
+                messagebox.showwarning("Thiếu mã", "Vui lòng nhập mã nhân viên.", parent=dlg)
+                return
+            result["id"] = val
+            dlg.destroy()
+
+        btn = ttk.Button(dlg, text="Xác nhận", command=ok)
+        btn.pack(pady=12)
+        dlg.bind("<Return>", lambda e: ok())
+
+        self.wait_window(dlg)
+        return result["id"]
  
     def _set_status(self, text: str):
         self.lbl_status.config(text=text)
@@ -423,11 +458,11 @@ class LabelOffsetApp(tk.Tk):
                 "x": self.offset_x,
                 "y": self.offset_y,
                 "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "updated_by": getpass.getuser(),
+                "updated_by": self.employee_id,
             }
             from services.offset_manager import save_offsets, write_log
             save_offsets(self.state_path, self.offsets)
-            write_log(self.log_path, fname, old_xy, new_xy, "SAVE")
+            write_log(self.log_path, fname, old_xy, new_xy, "SAVE", self.employee_id)
             self._set_status(f"Đã lưu thành công ({moved} đối tượng đã dịch).")
             messagebox.showinfo(
                 "Thành công",

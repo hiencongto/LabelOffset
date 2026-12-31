@@ -20,12 +20,13 @@ def save_offsets(state_path: str, data: dict) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def write_log(log_path: str, filename: str, old_xy: tuple, new_xy: tuple, action: str) -> None:
+def write_log(log_path: str, filename: str, old_xy: tuple, new_xy: tuple, action: str, employee_id: str = "") -> None:
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    user = getpass.getuser()
+    win_user = getpass.getuser()
+    eid = employee_id.strip() if employee_id else win_user
     line = (
-        f"{ts} | {action} | user={user} | file={filename} | "
+        f"{ts} | {action} | ma_nv={eid} | user={win_user} | file={filename} | "
         f"old=({old_xy[0]:+.2f}, {old_xy[1]:+.2f}) mm -> "
         f"new=({new_xy[0]:+.2f}, {new_xy[1]:+.2f}) mm\n"
     )
