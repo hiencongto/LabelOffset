@@ -243,6 +243,7 @@ class LabelOffsetApp(tk.Tk):
                 master_path, out_png, self.sample_values
             )
             self.preview_canvas.load_image(img_path, w_mm, h_mm)
+            self._update_offset_label()
             self._set_status("Đã tải ảnh xem trước — bấm mũi tên để xem độ lệch tức thì.")
         except Exception as exc:
             self._set_status("Lỗi khi tải ảnh xem trước.")

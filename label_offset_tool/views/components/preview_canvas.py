@@ -62,12 +62,16 @@ class PreviewCanvas(ttk.LabelFrame):
         max_w, max_h = cw - 40, ch - 40
 
         if HAS_PIL:
-            from PIL import Image, ImageTk
+            from PIL import Image, ImageChops, ImageTk
             with Image.open(img_path) as pil_img:
                 iw, ih = pil_img.size
                 scale = min(max_w / iw, max_h / ih)
                 new_w, new_h = max(1, int(iw * scale)), max(1, int(ih * scale))
-                resized = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+                resized = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS).convert("RGBA")
+                r, g, b, _ = resized.split()
+                min_rgb = ImageChops.darker(ImageChops.darker(r, g), b)
+                alpha = min_rgb.point(lambda v: 0 if v >= 245 else 255)
+                resized.putalpha(alpha)
                 self.preview_photo = ImageTk.PhotoImage(resized)
             disp_w, disp_h = new_w, new_h
         else:
@@ -95,26 +99,16 @@ class PreviewCanvas(ttk.LabelFrame):
         y0 = self.preview_base_cy - disp_h / 2
         x1 = self.preview_base_cx + disp_w / 2
         y1 = self.preview_base_cy + disp_h / 2
+        self.canvas.create_rectangle(
+            x0, y0, x1, y1, fill="#ffffff", outline="#bdc3c7", width=1
+        )
 
         self.preview_img_id = self.canvas.create_image(
             self.preview_base_cx, self.preview_base_cy, image=self.preview_photo
         )
-        self.canvas.create_rectangle(
-            x0, y0, x1, y1, outline="#c0392b", width=2, dash=(6, 4)
-        )
-        self.canvas.create_line(
-            self.preview_base_cx - 8, self.preview_base_cy,
-            self.preview_base_cx + 8, self.preview_base_cy,
-            fill="#c0392b",
-        )
-        self.canvas.create_line(
-            self.preview_base_cx, self.preview_base_cy - 8,
-            self.preview_base_cx, self.preview_base_cy + 8,
-            fill="#c0392b",
-        )
         self.move_image(0.0, 0.0)
         self.lbl_prev_info.config(
-            text=f"Khổ: {self.label_w_mm:.1f} × {self.label_h_mm:.1f} mm  (nét đứt đỏ = mép tem)"
+            text=f"Khổ: {self.label_w_mm:.1f} × {self.label_h_mm:.1f} mm"
         )
 
     def move_image(self, offset_x: float, offset_y: float):
